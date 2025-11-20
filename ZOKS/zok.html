@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ZOK Store - نهائي</title>
+<style>
+:root{--accent:#6a00b9;--accent2:#9b00ff}
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+html,body{height:100%;margin:0}
+body{
+  background: #000;
+  color:#fff;
+  direction:rtl;
+  -webkit-font-smoothing:antialiased;
+}
+/* background image file: put background.jpg beside this HTML file */
+.bg{
+  position:fixed;inset:0;z-index:-2;
+  background: center/cover no-repeat url('background.jpg');
+  filter: brightness(0.45);
+}
+.overlay{position:fixed;inset:0;background:linear-gradient(90deg,rgba(10,0,20,0.35),rgba(0,0,0,0.6));z-index:-1}
+
+/* top */
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:60px;height:60px;border-radius:12px;object-fit:cover}
+.brand h1{margin:0;font-size:20px}
+.header .actions button{margin-left:8px;padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+
+/* layout */
+.container{max-width:1100px;margin:18px auto;padding:0 12px}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:18px}
+.card{background:rgba(15,8,25,0.6);border:1px solid rgba(150,30,200,0.12);padding:14px;border-radius:12px}
+.section-title{font-weight:bold;margin-bottom:10px}
+
+/* items */
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 6px;border-top:1px solid rgba(255,255,255,0.03)}
+.item:first-of-type{border-top:0}
+.buy-btn{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#fff;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+/* admin panel */
+.admin-panel .orders{max-height:380px;overflow:auto;padding-right:8px}
+.order-row{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px}
+.badge{background:#2c0033;padding:4px 8px;border-radius:8px;color:#fff;font-size:12px}
+
+/* support */
+.support-box{display:flex;flex-direction:column;gap:8px}
+.chat-box{height:180px;overflow:auto;background:rgba(0,0,0,0.25);padding:8px;border-radius:8px}
+
+/* login modal */
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:360px;background:#0e0616;padding:18px;border-radius:12px;box-shadow:0 15px 50px rgba(0,0,0,0.7);z-index:200}
+.row{margin-top:8px}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(150,30,200,0.12);background:rgba(0,0,0,0.35);color:#fff}
+.small{font-size:13px;color:#cfcfe0}
+
+/* responsive */
+@media(max-width:920px){.grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}.brand h1{display:none}}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="overlay"></div>
+
+<header class="header container">
+  <div class="brand">
+    <!-- logo (user provided) -->
+    <img src="background.jpg" alt="logo">
+    <h1>ZOK Ultra Store</h1>
+  </div>
+  <div class="actions">
+    <button id="homeBtn">الصفحة الرئيسية</button>
+    <button id="storeBtn">ادخل المتجر</button>
+    <button id="supportBtn">الدعم الفني</button>
+    <button id="loginBtn">دخول المالك</button>
+  </div>
+</header>
+
+<main class="container" id="mainContent">
+
+  <!-- home -->
+  <section id="homeSection" class="card">
+    <h2 class="section-title">أهلاً بك في متجر ZOK</h2>
+    <p class="small">متجر بلوكسبين — فلوس، أسلحة، دعم فني، لوحة مالك، إشعارات واتساب.</p>
+    <div style="margin-top:12px">
+      <button class="buy-btn" id="enterStoreBtn">ادخل المتجر الآن</button>
+    </div>
+  </section>
+
+  <!-- app grid -->
+  <section id="app" style="display:none;margin-top:18px">
+    <div class="grid">
+
+      <!-- left column: store & support -->
+      <div>
+        <div class="card" id="storeCard">
+          <h3 class="section-title">💰 فلوس بلوكسبين</h3>
+          <div id="moneyList"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 class="section-title">🔫 أسلحة</h3>
+          <div id="weaponsList"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 class="section-title">🎧 الدعم الفني</h3>
+          <div class="support-box">
+            <div class="chat-box" id="chatBox"></div>
+            <input id="supportPhone" placeholder="رقم جوال للتواصل">
+            <textarea id="supportMsg" rows="3" placeholder="اكتب مشكلتك..."></textarea>
+            <div style="display:flex;gap:8px">
+              <button id="sendTicketBtn" class="buy-btn">إرسال تذكرة</button>
+              <button id="openWhatsAppSupport" class="buy-btn">اتصال واتساب مباشر</button>
+            </div>
+            <p class="small">عند إرسال تذكرة تظهر إشعار في لوحة المالك ويُفتح واتساب تلقائياً (اختياري).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- right column: admin panel -->
+      <aside>
+        <div class="card admin-panel">
+          <h3 class="section-title">لوحة المالك</h3>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div class="small">حالتك: <span id="adminStatus">غير متصل</span></div>
+            <div style="flex:1"></div>
+            <button id="logoutAdminBtn" style="display:none">خروج</button>
+          </div>
+
+          <h4 style="margin-top:12px">الطلبات الواردة</h4>
+          <div class="orders" id="ordersContainer"></div>
+
+          <h4 style="margin-top:12px">تذاكر الدعم</h4>
+          <div id="ticketsContainer" style="max-height:220px;overflow:auto"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4 class="section-title">تسجيل دخول المالك</h4>
+          <div class="small">مدير 1: مروان / MM_112<br>مدير 2: محمد / MM_113</div>
+          <div class="row">
+            <input id="adminUser" placeholder="اسم المستخدم">
+          </div>
+          <div class="row">
+            <input id="adminPass" placeholder="كلمة المرور" type="password">
+          </div>
+          <div class="row">
+            <button id="adminLoginBtn" class="buy-btn">دخول المالك</button>
+          </div>
+          <p class="small" style="margin-top:8px">بعد تسجيل الدخول ستحصل على إشعارات عند الطلبات والتذاكر.</p>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- modal area (reuse) -->
+<div id="modalRoot"></div>
+
+<!-- sounds -->
+<audio id="notifSound">
+  <source src="https://actions.google.com/sounds/v1/alarms/medium_bell_ringing_near.ogg" type="audio/ogg">
+</audio>
+
+<script>
+/* ============================
+   Configuration (عدل هنا لو تبي)
+   ============================ */
+// admins (local)
+const ADMINS = [
+  {user: "مروان", pass: "MM_112"},
+  {user: "محمد", pass: "MM_113"}
+];
+
+// WhatsApp owner number (use international without +): user gave 0541478280 => sa format 966541478280
+const WA_OWNER_NUMBER = "966541478280"; // put your number here (done)
+
+// choose background style: we already used background.jpg as full cover
+
+/* ============================
+   Data (in-memory + localStorage)
+   ============================ */
+let moneyProducts = [
+  {name:"500K", price:10},{name:"1M", price:20},{name:"2M", price:40},{name:"3M", price:60},
+  {name:"4M", price:80},{name:"5M", price:100},{name:"6M", price:120},{name:"7M", price:140}
+];
+let weaponProducts = [
+  {name:"أكي ذهبي", price:30},{name:"أوبيجي ذهبي", price:35},{name:"ريمي ذهبي", price:30},
+  {name:"MP5 ذهبي", price:25},{name:"دراكو بنفسجي", price:33},{name:"M16 ذهبي", price:33},
+  {name:"سهم ذهبي", price:20},{name:"سنايبر بنفسجي", price:9},{name:"الاكوند أحمر", price:40}
+];
+
+let ORDERS = JSON.parse(localStorage.getItem('ZOK_ORDERS') || "[]");
+let TICKETS = JSON.parse(localStorage.getItem('ZOK_TICKETS') || "[]");
+let CURRENT_ADMIN = JSON.parse(localStorage.getItem('ZOK_ADMIN') || "null");
+
+/* ============================
+   Helpers
+   ============================ */
+function saveAll(){
+  localStorage.setItem('ZOK_ORDERS', JSON.stringify(ORDERS));
+  localStorage.setItem('ZOK_TICKETS', JSON.stringify(TICKETS));
+  localStorage.setItem('ZOK_ADMIN', JSON.stringify(CURRENT_ADMIN));
+}
+
+function formatDate(ts){
+  if(!ts) return "";
+  const d = new Date(ts);
+  return d.toLocaleString();
+}
+
+function playNotif(){
+  const s = document.getElementById('notifSound');
+  s.currentTime = 0;
+  s.play().catch(()=>{});
+}
+
+/* ============================
+   Render UI
+   ============================ */
+function renderProducts(){
+  const moneyList = document.getElementById('moneyList');
+  moneyList.innerHTML = moneyProducts.map(p=>`
+    <div class="item">
+      <div>${p.name}</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small">${p.price} ريال</div>
+        <button class="buy-btn" onclick="startBuy('${p.name}',${p.price})">شراء</button>
+      </div>
+    </div>
+  `).join('');
+  const weaponsList = document.getElementById('weaponsList');
+  weaponsList.innerHTML = weaponProducts.map(p=>`
+    <div class="item">
+      <div>${p.name}</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="small">${p.price} ريال</div>
+        <button class="buy-btn" onclick="startBuy('${p.name}',${p.price})">شراء</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOrders(){
+  const container = document.getElementById('ordersContainer');
+  if(!container) return;
+  if(ORDERS.length===0){ container.innerHTML = "<div class='small'>لا توجد طلبات حالياً</div>"; return; }
+  container.innerHTML = ORDERS.slice().reverse().map(o=>`
+    <div class="order-row">
+      <div><strong>#${o.id}</strong> ${o.product}</div>
+      <div class="small">سعر: ${o.price} ريال — جوال: ${o.phone} — ${formatDate(o.created)}</div>
+      <div style="margin-top:6px">
+        <button onclick="changeOrderStatus('${o.id}','قيد التجهيز')">قيد التجهيز</button>
+        <button onclick="changeOrderStatus('${o.id}','اكتمل')">اكتمل</button>
+        <button onclick="removeOrder('${o.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTickets(){
+  const container = document.getElementById('ticketsContainer');
+  if(!container) return;
+  if(TICKETS.length===0){ container.innerHTML = "<div class='small'>لا توجد تذاكر</div>"; return; }
+  container.innerHTML = TICKETS.slice().reverse().map(t=>`
+    <div class="order-row">
+      <div><strong>تذكرة #${t.id}</strong></div>
+      <div class="small">جوال: ${t.phone} — ${formatDate(t.created)}</div>
+      <div style="margin-top:6px">${t.msg}</div>
+      <div style="margin-top:6px"><button onclick="replyTicket('${t.id}')">رد</button> <button onclick="removeTicket('${t.id}')">حل/حذف</button></div>
+    </div>
+  `).join('');
+}
+
+function refreshAll(){
+  renderProducts();
+  renderOrders();
+  renderTickets();
+}
+
+/* ============================
+   Actions
+   ============================ */
+function startBuy(product, price){
+  // open modal to ask phone & confirm
+  const html = `
+    <div style="text-align:right;padding:8px">
+      <h3>شراء ${product}</h3>
+      <p class="small">السعر: ${price} ريال</p>
+      <input id="buyPhone" placeholder="أدخل رقم الجوال (مثال: 0541234567)">
+      <div style="margin-top:8px">
+        <button onclick="confirmBuy('${product}',${price})" class="buy-btn">تأكيد الشراء</button>
+        <button onclick="closeModal()" style="margin-right:8px">إلغاء</button>
+      </div>
+    </div>
+  `;
+  showModal(html);
+}
+
+function confirmBuy(product, price){
+  const phone = document.getElementById('buyPhone').value.trim();
+  if(!phone){ alert('أدخل رقم الجوال'); return; }
+  const id = 'ORD-' + Math.floor(Math.random()*900000+1000);
+  const order = {id, product, price, phone, status:'جديد', created: Date.now()};
+  ORDERS.push(order);
+  saveAll();
+  refreshAll();
+  closeModal();
+  // visual notify for admin
+  if(CURRENT_ADMIN){ playNotif(); flashOwnerAlert('طلب جديد وصل'); }
+  // open whatsapp to owner with prefilled message
+  const msg = encodeURIComponent(`طلب جديد:%0A#${id}%0Aالمنتج: ${product}%0Aالسعر: ${price} ريال%0Aجوال العميل: ${phone}`);
+  window.open(`https://wa.me/${WA_OWNER_NUMBER}?text=${msg}`,'_blank');
+  alert('تم إرسال الطلب! شكراً');
+}
+
+function changeOrderStatus(id, status){
+  const idx = ORDERS.findIndex(o=>o.id===id);
+  if(idx===-1) return;
+  ORDERS[idx].status = status;
+  saveAll();
+  renderOrders();
+}
+
+function removeOrder(id){
+  if(!confirm('تأكيد حذف الطلب؟')) return;
+  ORDERS = ORDERS.filter(o=>o.id!==id);
+  saveAll();
+  renderOrders();
+}
+
+function sendTicket(){
+  const phone = document.getElementById('supportPhone').value.trim();
+  const msg = document.getElementById('supportMsg').value.trim();
+  if(!phone || !msg){ alert('أدخل جوال ورسالة'); return; }
+  const id = 'TKT-' + Math.floor(Math.random()*900000+1000);
+  const ticket = {id, phone, msg, created: Date.now(), status:'جديد'};
+  TICKETS.push(ticket);
+  saveAll();
+  renderTickets();
+  document.getElementById('supportMsg').value='';
+  // notify admin & open whatsapp
+  if(CURRENT_ADMIN){ playNotif(); flashOwnerAlert('تذكرة دعم جديدة'); }
+  const wmsg = encodeURIComponent(`تذكرة جديدة:%0A#${id}%0A${msg}%0Aجوال: ${phone}`);
+  window.open(`https://wa.me/${WA_OWNER_NUMBER}?text=${wmsg}`,'_blank');
+  alert('تم إرسال التذكرة، سيتم التواصل معك.');
+}
+
+function replyTicket(id){
+  const t = TICKETS.find(x=>x.id===id);
+  if(!t) return;
+  const reply = prompt('اكتب رد للعميل (سيظهر في الشات محلياً):');
+  if(!reply) return;
+  // append a simple reply to chat area (local simulation)
+  document.getElementById('chatBox').innerHTML += `<div style="color:#9bd">مالك: ${reply}</div>`;
+  // optionally open wa to client
+  const wmsg = encodeURIComponent(`رد من الدعم على تذكرتك #${id}:%0A${reply}`);
+  window.open(`https://wa.me/${t.phone}?text=${wmsg}`,'_blank');
+  // mark ticket solved
+  t.status = 'مُجاب';
+  saveAll();
+  renderTickets();
+}
+
+function removeTicket(id){
+  if(!confirm('تأكيد حذف التذكرة؟')) return;
+  TICKETS = TICKETS.filter(t=>t.id!==id);
+  saveAll();
+  renderTickets();
+}
+
+/* ============================
+   Admin login
+   ============================ */
+document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value.trim();
+  const ok = ADMINS.find(a=>a.user===u && a.pass===p);
+  if(!ok){ alert('خطأ بالمستخدم أو كلمة السر'); return; }
+  CURRENT_ADMIN = {user: u, at: Date.now()};
+  saveAll();
+  afterAdminLogin();
+});
+
+function afterAdminLogin(){
+  document.getElementById('adminStatus').textContent = CURRENT_ADMIN ? (CURRENT_ADMIN.user || 'مالك') : 'غير متصل';
+  document.getElementById('logoutAdminBtn').style.display = 'inline-block';
+  document.getElementById('adminLoginBtn').style.display = 'none';
+  // show admin panel visually (it's always visible but status updates)
+  playNotif();
+}
+
+/* logout */
+document.getElementById('logoutAdminBtn').addEventListener('click', ()=>{
+  CURRENT_ADMIN = null;
+  saveAll();
+  document.getElementById('adminStatus').textContent = 'غير متصل';
+  document.getElementById('logoutAdminBtn').style.display = 'none';
+});
+
+/* owner visual alert */
+function flashOwnerAlert(text){
+  const panel = document.querySelector('.admin-panel');
+  if(!panel) return;
+  const el = document.createElement('div');
+  el.textContent = '📢 ' + text;
+  el.style.background = '#ff0066';
+  el.style.padding = '8px';
+  el.style.borderRadius = '8px';
+  el.style.marginBottom = '8px';
+  panel.prepend(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+/* ============================
+   Modal helpers
+   ============================ */
+function showModal(html){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `<div class="modal">${html}</div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML = ''; }
+
+/* ============================
+   Wire up UI events
+   ============================ */
+document.getElementById('enterStoreBtn').addEventListener('click', ()=>{
+  document.getElementById('homeSection').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  refreshAll();
+});
+document.getElementById('homeBtn').addEventListener('click', ()=>{ document.getElementById('homeSection').style.display='block'; document.getElementById('app').style.display='none'; });
+document.getElementById('storeBtn').addEventListener('click', ()=>{ document.getElementById('homeSection').style.display='none'; document.getElementById('app').style.display='block'; });
+document.getElementById('supportBtn').addEventListener('click', ()=>{ document.getElementById('homeSection').style.display='none'; document.getElementById('app').style.display='block'; document.getElementById('supportBtn').focus(); });
+
+document.getElementById('sendTicketBtn').addEventListener('click', sendTicket);
+document.getElementById('openWhatsAppSupport').addEventListener('click', ()=>{
+  const phone = document.getElementById('supportPhone').value.trim();
+  if(!phone){ alert('أدخل رقم جوالك أولاً'); return; }
+  window.open(`https://wa.me/${phone}`,'_blank');
+});
+
+/* init */
+refreshAll();
+if(CURRENT_ADMIN) afterAdminLogin();
+renderProducts();
+
+/* ============================
+   Expose some functions for console/debug
+   ============================ */
+window.changeOrderStatus = changeOrderStatus;
+window.removeOrder = removeOrder;
+window.replyTicket = replyTicket;
+window.removeTicket = removeTicket;
+window.startBuy = startBuy;
+
+</script>
+</body>
+</html></html>
